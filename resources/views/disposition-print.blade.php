@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Lembar Disposisi</title><style>
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #24272e; line-height: 1.6; }
+.header { text-align: center; border-bottom: 3px double #771c28; padding-bottom: 14px; margin-bottom: 20px; }
+.header img { width: 55px; height: 55px; } h1 { font-size: 15px; margin: 5px 0; } h2 { font-size: 12px; margin-top: 25px; }
+table { width: 100%; border-collapse: collapse; } td, th { border: 1px solid #cbd0d5; padding: 9px; vertical-align: top; text-align: left; } th { background: #f5f6f8; }
+.meta td:first-child { width: 25%; color: #68717e; } .note { white-space: pre-wrap; } .footer { margin-top: 32px; font-size: 8px; color: #68717e; } .authorization { margin-top: 24px; }
+</style></head><body>
+<div class="header"><img src="{{ public_path('branding/icon.png') }}" alt="Logo UNTAG"><h1>FAKULTAS HUKUM</h1><b>UNIVERSITAS 17 AGUSTUS 1945 SEMARANG</b><p>LEMBAR DISPOSISI DIGITAL</p></div>
+<table class="meta"><tr><td>Nomor agenda</td><td>{{ $disposition->letter->registrations->pluck('agenda_number')->join(', ') ?: '—' }}</td></tr><tr><td>Nomor surat</td><td>{{ $disposition->letter->number ?: '—' }}</td></tr><tr><td>Tanggal surat</td><td>{{ $disposition->letter->letter_date?->format('d-m-Y') ?: '—' }}</td></tr><tr><td>Tanggal / pukul terima</td><td>{{ $receivedAt?->timezone('Asia/Jakarta')->format('d-m-Y H:i') ?: '—' }} WIB</td></tr><tr><td>Asal surat</td><td>{{ $disposition->letter->sender_snapshot['name'] }}</td></tr><tr><td>Perihal</td><td>{{ $disposition->letter->subject }}</td></tr></table>
+<h2>Catatan / instruksi umum</h2><p class="note">{{ $disposition->instruction ?: '—' }}</p>
+<table><thead><tr><th>Kepada</th><th>Untuk / tindakan</th><th>Instruksi khusus</th><th>Tenggat</th></tr></thead><tbody>@foreach ($disposition->recipients as $recipient)<tr><td>{{ $recipient->recipient_snapshot['name'] }}<br>{{ $recipient->recipient_snapshot['position'] ?? '' }}<br>{{ $recipient->recipient_snapshot['unit'] ?? '' }}</td><td>@foreach ($recipient->actions as $action){{ $action['name'] }}<br>@endforeach</td><td class="note">{{ $recipient->instruction ?: '—' }}</td><td>{{ $recipient->due_at?->timezone('Asia/Jakarta')->format('d-m-Y') ?: '—' }}</td></tr>@endforeach</tbody></table>
+<div class="authorization"><b>Pemberi disposisi</b><p>{{ $disposition->creator_snapshot['name'] }}<br>{{ $disposition->creator_snapshot['position'] ?? '' }}<br>{{ $disposition->creator_snapshot['unit'] ?? '' }}<br>{{ $disposition->issued_at->timezone('Asia/Jakarta')->format('d-m-Y H:i') }} WIB</p></div>
+<p class="footer">Otorisasi tercatat melalui akun dan waktu sistem. Dokumen ini bukan tanda tangan elektronik tersertifikasi.<br>ID disposisi: {{ $disposition->uuid }} · Tingkat {{ $disposition->depth }}</p></body></html>
